@@ -28,7 +28,7 @@ export default function App() {
     <View className="flex-1 bg-primary">
       <Image source={images.bg} className="absolute z-0 w-full" />
       <ScrollView
-        className="helper flex-1 px-5"
+        className="flex-1 px-5"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ minHeight: "100%", paddingBottom: 10 }}
       >
@@ -42,7 +42,7 @@ export default function App() {
         ) : moviesError ? (
           <Text className="text-white">{moviesError?.message}</Text>
         ) : (
-          <View className="flex-1 mt-5">
+          <View className="flex-1 mt-5 rounded-full">
             <SearchBar
               onPress={() => router.push("/search")}
               placeholder="Search for a movie"

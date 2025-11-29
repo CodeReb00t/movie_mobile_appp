@@ -9,7 +9,7 @@ interface SearchBarProps {
 
 export default function SearchBar({ onPress, placeholder }: SearchBarProps) {
   return (
-    <View className="helper flex-row items-center bg-dark-200 rounded-full px-5 py-4">
+    <View className="flex-row items-center bg-white rounded-full px-5 py-4">
       {/* <Text className="bg-white helper">SearchBar</Text> */}
       <Image
         source={icons.search}
