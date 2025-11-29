@@ -18,7 +18,6 @@ export default function search() {
     reset,
   } = useFetch(() => fetchMovies({ query: searchQuery }), false);
   useEffect(() => {
-    updateSearchCount(searchQuery, movies?.[0]);
     const timeoutId = setTimeout(async () => {
       if (searchQuery.trim()) {
         await loadMovies();
@@ -28,6 +27,11 @@ export default function search() {
     }, 500);
     return () => clearTimeout(timeoutId);
   }, [searchQuery]);
+
+  useEffect(() => {
+    if (movies?.length > 0 && movies?.[0])
+      updateSearchCount(searchQuery, movies[0]);
+  }, [movies]);
   return (
     <View className="bg-primary flex-1">
       <Image

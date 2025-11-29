@@ -1,6 +1,7 @@
 //track the searches made by the user
 
 import { Client, Databases, ID, Query, TablesDB } from "react-native-appwrite";
+import { TMDB_CONFIG } from "./api";
 const DATABASE_ID = process.env.EXPO_PUBLIC_APPWRITE_DATABASE_ID!;
 const TABLE_ID = process.env.EXPO_PUBLIC_APPWRITE_TABLE_ID!;
 
@@ -8,42 +9,78 @@ const client = new Client()
   .setEndpoint(process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT!)
   .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!);
 
-const database = new TablesDB(client);
+const tablesDb = new TablesDB(client);
 
 export const updateSearchCount = async (query: string, movie: Movie) => {
-  //if found increment searchCount field
-  //if not found create a new record with searchCount as 1
-
   try {
-    const result = await database.listRows({
+    const result = await tablesDb.listRows({
       databaseId: DATABASE_ID,
       tableId: TABLE_ID,
       queries: [Query.equal("searchTerm", query)],
     });
-    //check if record of that search if stored
+    // console.log("Search query result:", result);
     if (result.rows.length > 0) {
       const existingMovie = result.rows[0];
-      //update the search count
-      await database.updateRow({
+      await tablesDb.updateRow({
         databaseId: DATABASE_ID,
         tableId: TABLE_ID,
         rowId: existingMovie.$id,
         data: {
-          searchCount: existingMovie.searchCount + 1,
+          count: existingMovie.count + 1,
         },
       });
     } else {
-      await database.createRow({
+      await tablesDb.createRow({
         databaseId: DATABASE_ID,
         tableId: TABLE_ID,
         rowId: ID.unique(),
         data: {
           searchTerm: query,
-          searchCount: 1,
-          movieId: movie ? movie.id : null,
+          count: 1,
+          movie_id: movie.id,
+          title: movie.title,
           poster_url: `https://image.tmdb.org/t/p/w500${movie ? movie.poster_path : ""}`,
         },
       });
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error("Error updating search count:", error);
+    throw error;
+  }
+};
+
+export const getTrendingMovies = async (): Promise<
+  TrendingMovie[] | undefined
+> => {
+  try {
+    const result = await tablesDb.listRows({
+      databaseId: DATABASE_ID,
+      tableId: TABLE_ID,
+      queries: [Query.limit(5), Query.orderDesc("count")],
+    });
+    return result.rows as unknown as TrendingMovie[];
+  } catch (error) {
+    console.log(error);
+    return undefined;
+  }
+};
+
+export const fetchmovieDetails = async (
+  movie_id: string
+): Promise<MovieDetails> => {
+  try {
+    const response = await fetch(
+      `${TMDB_CONFIG.BASE_URL}/movie/${movie_id}?api_key=${TMDB_CONFIG.API_KEY}`,
+      {
+        method: "GET",
+        headers: TMDB_CONFIG.headers,
+      }
+    );
+    if (!response.ok) throw new Error("Failed to fetch movie details");
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
 };
